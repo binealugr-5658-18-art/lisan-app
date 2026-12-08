@@ -1,0 +1,2985 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2F6F6A" />
+  <title>ልሳን / Lisan — Ethiopian Autism Support App</title>
+  <!-- Optional Google Font with clean Ethiopic system fallbacks for 100% offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & AUTISM-FRIENDLY SENSORY PALETTE
+       Warm, low-stimulation colors. Zero harsh neons, zero flashing motion.
+       ========================================================================== */
+    :root {
+      --bg: #F6F8F7;
+      --surface: #FFFFFF;
+      --surface-alt: #EFF4F2;
+      --border: #DCE5E3;
+      --primary: #2F6F6A;
+      --primary-hover: #255A56;
+      --primary-soft: #E6F0EE;
+      --amber: #C98A42;
+      --amber-hover: #B37733;
+      --amber-soft: #FAF1E6;
+      --text: #1F2D2C;
+      --text-muted: #526664;
+      --success: #2E7D5B;
+      --success-soft: #E6F4EC;
+      --danger: #B3534A;
+      --danger-soft: #FBECEB;
+
+      /* Soft pastel category tints */
+      --cat-needs: #E7F2F5;
+      --cat-feelings: #FBF1E6;
+      --cat-daily: #E8F3EC;
+      --cat-help: #EFEBF6;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 2px 6px rgba(31, 45, 44, 0.05);
+      --shadow-md: 0 6px 18px rgba(31, 45, 44, 0.07);
+      --transition: 280ms ease-out;
+
+      --header-h: 64px;
+      --nav-h: 72px;
+    }
+
+    /* Optional Sensory Dim Mode (Soft muted slate, never harsh pure black) */
+    body.dim-mode {
+      --bg: #1C2526;
+      --surface: #263334;
+      --surface-alt: #2D3C3E;
+      --border: #364748;
+      --primary: #5DA8A1;
+      --primary-hover: #70B8B1;
+      --primary-soft: #263D3B;
+      --amber: #D9A05B;
+      --amber-hover: #E3AE6E;
+      --amber-soft: #3B3226;
+      --text: #D6E2E0;
+      --text-muted: #9BB0AD;
+      --success: #5FB38C;
+      --success-soft: #233B31;
+      --danger: #D97A71;
+      --danger-soft: #3E2826;
+
+      --cat-needs: #22353B;
+      --cat-feelings: #3A3227;
+      --cat-daily: #24372E;
+      --cat-help: #312C3D;
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', 'Nyala', 'Abyssinica SIL', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      transition: transform 200ms ease-out, background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL LAYOUT (MOBILE-FIRST NATIVE FEEL)
+       ========================================================================== */
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 40px;
+    }
+
+    .shield-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber);
+      color: #FFFFFF;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 42px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shield-btn:hover {
+      background: var(--amber-hover);
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-h) + 24px);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeGentle 280ms ease-out;
+    }
+
+    @keyframes fadeGentle {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sticky Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 900px;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(31, 45, 44, 0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      position: relative;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 44px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    /* ==========================================================================
+       3. SHARED UI COMPONENTS (CARDS, BUTTONS, BILINGUAL TEXT)
+       ========================================================================== */
+    .bi-am {
+      display: block;
+      font-weight: 700;
+    }
+
+    .bi-en {
+      display: block;
+      font-size: 0.85em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    body.lang-am .bi-en { display: none !important; }
+    body.lang-en .bi-am { display: none !important; }
+    body.lang-en .bi-en {
+      font-size: 1em;
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+      min-height: 46px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+    .btn-amber:hover { background: var(--amber-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid transparent;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      min-height: 46px;
+    }
+
+    textarea.input-field {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       4. MODULE 1: SPEAK BOARD (AAC COMMUNICATION)
+       ========================================================================== */
+    .sentence-strip-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sentence-tiles {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+    }
+
+    .sentence-placeholder {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 6px 4px;
+    }
+
+    .mini-tile {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: border-color 200ms, transform 200ms;
+    }
+
+    .mini-tile.playing {
+      border-color: var(--primary);
+      background: var(--surface);
+      transform: scale(1.04);
+    }
+
+    .mini-tile-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .mini-tile-thumb img, .mini-tile-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .strip-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .strip-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-chip {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      min-height: 36px;
+    }
+
+    .mode-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Category Filter Tabs */
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .cat-tab.active .bi-en { color: rgba(255, 255, 255, 0.88); }
+
+    /* AAC Cards Grid */
+    .aac-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .aac-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .aac-grid.grid-large {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .aac-grid.grid-large {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .aac-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      min-height: 132px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .aac-card[data-cat="needs"] { background: var(--cat-needs); }
+    .aac-card[data-cat="feelings"] { background: var(--cat-feelings); }
+    .aac-card[data-cat="daily"] { background: var(--cat-daily); }
+    .aac-card[data-cat="help"] { background: var(--cat-help); }
+
+    .aac-card.speaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      transform: scale(0.98);
+    }
+
+    .aac-visual {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-large .aac-visual {
+      width: 78px;
+      height: 78px;
+    }
+
+    .aac-visual svg {
+      width: 50px;
+      height: 50px;
+    }
+
+    .aac-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .aac-label {
+      font-size: 0.9rem;
+      line-height: 1.3;
+      width: 100%;
+    }
+
+    .grid-large .aac-label {
+      font-size: 1rem;
+    }
+
+    .mic-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       5. MODULE 2: VISUAL DAILY ROUTINE
+       ========================================================================== */
+    .now-next-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .now-next-banner { grid-template-columns: 1fr; }
+    }
+
+    .now-card, .next-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .now-card {
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .next-card {
+      border-left: 5px solid var(--amber);
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width 350ms ease-out;
+    }
+
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-height: 74px;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .routine-item.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      opacity: 0.88;
+    }
+
+    .routine-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      text-align: left;
+    }
+
+    .routine-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .routine-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .routine-item.done .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .praise-banner {
+      background: var(--success-soft);
+      border: 2px solid var(--success);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* ==========================================================================
+       6. MODULE 3: CALM SPACE (BREATHING, SOUNDSCAPES, RIPPLE PAD)
+       ========================================================================== */
+    .calm-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .calm-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .calm-tab-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      min-height: 52px;
+    }
+
+    .calm-tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .calm-tab-btn.active .bi-en { color: rgba(255,255,255,0.88); }
+
+    .breath-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 14px;
+      min-height: 310px;
+    }
+
+    .breath-circle-wrap {
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .breath-outer-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+    }
+
+    .breath-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5DA8A1, #2F6F6A);
+      box-shadow: 0 0 36px rgba(47, 111, 106, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 1.35rem;
+      transition: transform 4000ms ease-in-out;
+    }
+
+    .breath-cue {
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 54px;
+      color: var(--primary);
+    }
+
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .sound-grid { grid-template-columns: 1fr; }
+    }
+
+    .sound-card {
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sound-card.playing {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ripple-canvas-wrap {
+      width: 100%;
+      height: 320px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      position: relative;
+      touch-action: none;
+    }
+
+    #rippleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. MODULE 4 & 5: MODALS, STIGMA-SHIELD & CAREGIVER STUDIO
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 32, 31, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeGentle 220ms ease-out;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shield-message-box {
+      background: var(--amber-soft);
+      border: 2px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .shield-am {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.65;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .shield-en {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .call-btn-big {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    /* Caregiver Lock Gate */
+    .lock-gate {
+      text-align: center;
+      padding: 32px 16px;
+    }
+
+    .hold-btn-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 22px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hold-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .hold-btn {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .studio-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .studio-tabs { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .voice-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+
+    .badge-recorded {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-default {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms ease-out, transform 250ms ease-out;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== STICKY TOP HEADER ==================== -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Custom Inline SVG Logo for Lisan -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#2F6F6A" stroke-width="2.2" />
+            <path d="M8.5 13.5C9.5 15.2 14.5 15.2 15.5 13.5" stroke="#C98A42" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="9.2" cy="9.8" r="1.3" fill="#2F6F6A"/>
+            <circle cx="14.8" cy="9.8" r="1.3" fill="#2F6F6A"/>
+          </svg>
+        </div>
+        <span class="brand-title">ልሳን / Lisan</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="langToggleBtn" class="lang-pill" type="button" aria-label="Switch Language">
+          <span id="langToggleLabel">ሁለቱም</span>
+        </button>
+        <button id="openShieldBtn" class="shield-btn" type="button" aria-label="Emergency Awareness Card">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/><path d="M12 16h.01"/>
+          </svg>
+          <span class="bi-am">እርዳታ</span>
+          <span class="bi-en">Help Card</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+
+      <!-- 1. SPEAK BOARD VIEW -->
+      <section id="view-speak" class="view-section active" aria-label="Speak Board">
+        <!-- Pinned Sentence Strip -->
+        <div class="sentence-strip-wrap">
+          <div id="sentenceTiles" class="sentence-tiles">
+            <div class="sentence-placeholder">
+              <span class="bi-am">ለመናገር ከታች ያሉትን ምስሎች ይንኩ...</span>
+              <span class="bi-en">Tap pictures below to speak or build a sentence...</span>
+            </div>
+          </div>
+          <div class="strip-controls">
+            <div class="strip-btn-group">
+              <button id="playStripBtn" class="btn btn-primary btn-sm" type="button">
+                ▶ <span class="bi-am">ሁሉንም ተናገር</span><span class="bi-en">Play All</span>
+              </button>
+              <button id="backspaceStripBtn" class="btn btn-outline btn-sm" type="button" aria-label="Backspace">
+                ⌫ <span class="bi-am">አጥፋ</span><span class="bi-en">Back</span>
+              </button>
+              <button id="clearStripBtn" class="btn btn-outline btn-sm" type="button">
+                ✕ <span class="bi-am">አጽዳ</span><span class="bi-en">Clear</span>
+              </button>
+            </div>
+            <button id="speakModeBtn" class="mode-chip active" type="button">
+              <span id="speakModeLabel"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="cat-tabs" role="tablist">
+          <button class="cat-tab active" data-cat="all" type="button"><span class="bi-am">ሁሉም</span><span class="bi-en">All</span></button>
+          <button class="cat-tab" data-cat="needs" type="button"><span class="bi-am">ፍላጎቶች</span><span class="bi-en">Needs</span></button>
+          <button class="cat-tab" data-cat="feelings" type="button"><span class="bi-am">ስሜቶች</span><span class="bi-en">Feelings</span></button>
+          <button class="cat-tab" data-cat="daily" type="button"><span class="bi-am">ዕለታዊ</span><span class="bi-en">Daily Life</span></button>
+          <button class="cat-tab" data-cat="help" type="button"><span class="bi-am">ሰዎች እና እርዳታ</span><span class="bi-en">People &amp; Help</span></button>
+        </div>
+
+        <!-- AAC Cards Grid -->
+        <div id="aacGrid" class="aac-grid"></div>
+      </section>
+
+      <!-- 2. VISUAL DAILY ROUTINE VIEW -->
+      <section id="view-routine" class="view-section" aria-label="Visual Daily Routine">
+        <div class="cat-tabs" id="routinePeriodTabs">
+          <button class="cat-tab active" data-period="morning" type="button">🌅 <span class="bi-am">ጠዋት</span><span class="bi-en">Morning</span></button>
+          <button class="cat-tab" data-period="day" type="button">☀️ <span class="bi-am">ቀን / ትምህርት</span><span class="bi-en">Day / School</span></button>
+          <button class="cat-tab" data-period="night" type="button">🌙 <span class="bi-am">ማታ</span><span class="bi-en">Evening / Night</span></button>
+        </div>
+
+        <!-- Now & Next Banner -->
+        <div id="nowNextBanner" class="now-next-banner"></div>
+
+        <!-- Progress Bar -->
+        <div class="panel progress-wrap">
+          <div class="progress-header">
+            <span><span class="bi-am">የዛሬ እድገት</span><span class="bi-en">Today's Progress</span></span>
+            <span id="routineProgressText">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="routineProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Checklist Items -->
+        <div id="routineList" class="routine-list"></div>
+
+        <!-- Calm Completion Praise Banner -->
+        <div id="routinePraise" class="praise-banner hidden">
+          <div style="font-size: 2rem; margin-bottom: 6px;">⭐</div>
+          <div style="font-size: 1.08rem; margin-bottom: 10px;">
+            <span class="bi-am">በጣም ጎበዝ! ሁሉንም ጨርሰሃል።</span>
+            <span class="bi-en">Great job! You finished everything.</span>
+          </div>
+          <button id="resetRoutineTabBtn" class="btn btn-outline btn-sm" type="button">
+            <span class="bi-am">እንደገና ጀምር</span><span class="bi-en">Reset List</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. CALM SPACE VIEW -->
+      <section id="view-calm" class="view-section" aria-label="Calm Space">
+        <div class="calm-top-bar">
+          <div>
+            <h2 style="margin: 0; font-size: 1.15rem;">
+              <span class="bi-am">የመረጋጊያ ክፍል</span>
+              <span class="bi-en">Sensory Calm Space</span>
+            </h2>
+          </div>
+          <button id="dimToggleBtn" class="btn btn-outline btn-sm" type="button">
+            🌙 <span class="bi-am">ብርሃን ቀንስ</span><span class="bi-en">Dim Screen</span>
+          </button>
+        </div>
+
+        <div class="calm-tabs">
+          <button class="calm-tab-btn active" data-calm="breath" type="button">
+            <span class="bi-am">አተነፋፈስ</span><span class="bi-en">Breathing</span>
+          </button>
+          <button class="calm-tab-btn" data-calm="sound" type="button">
+            <span class="bi-am">ለስላሳ ድምፅ</span><span class="bi-en">Sounds</span>
+          </button>
+          <button class="calm-tab-btn" data-calm="ripple" type="button">
+            <span class="bi-am">የእጅ ማረጋጊያ</span><span class="bi-en">Ripple Pad</span>
+          </button>
+        </div>
+
+        <!-- Calm Tool 1: Breathing Guide -->
+        <div id="calm-breath" class="panel">
+          <div class="breath-stage">
+            <div class="breath-circle-wrap">
+              <div class="breath-outer-ring"></div>
+              <div id="breathCircle" class="breath-circle">4</div>
+            </div>
+            <div id="breathCue" class="breath-cue">
+              <span class="bi-am">በቀስታ ተንፍስ</span>
+              <span class="bi-en">Breathe In</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px;">
+              <button id="breathToggleBtn" class="btn btn-primary btn-sm" type="button">
+                ⏸ <span class="bi-am">አቁም / ቀጥል</span><span class="bi-en">Pause / Resume</span>
+              </button>
+              <button id="breathSpeedBtn" class="btn btn-outline btn-sm" type="button">
+                ⏱ <span id="breathSpeedLabel">4-2-4</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calm Tool 2: Offline Web Audio Soundscapes -->
+        <div id="calm-sound" class="panel hidden">
+          <p style="margin-top:0; font-size:0.9rem; color:var(--text-muted);">
+            <span class="bi-am">ያለ ኢንተርኔት የሚሠሩ ለስላሳ የማረጋጊያ ድምፆች።</span>
+            <span class="bi-en">100% offline gentle synthesized calming soundscapes.</span>
+          </p>
+          <div class="sound-grid">
+            <button class="sound-card" data-sound="rain" type="button">
+              <span style="font-size:1.7rem;">🌧️</span>
+              <span class="bi-am">ለስላሳ ዝናብ</span><span class="bi-en">Gentle Rain</span>
+            </button>
+            <button class="sound-card" data-sound="ocean" type="button">
+              <span style="font-size:1.7rem;">🌊</span>
+              <span class="bi-am">የባህር ሞገድ</span><span class="bi-en">Warm Ocean</span>
+            </button>
+            <button class="sound-card" data-sound="hum" type="button">
+              <span style="font-size:1.7rem;">🎵</span>
+              <span class="bi-am">ለስላሳ ዜማ</span><span class="bi-en">Soft Hum</span>
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <label for="soundVol" style="font-weight:600; font-size:0.88rem;">
+              <span class="bi-am">ድምፅ መጠን</span><span class="bi-en">Volume</span>
+            </label>
+            <input id="soundVol" type="range" min="0" max="100" value="35" style="flex:1; min-width:140px; accent-color: var(--primary);" />
+            <button id="stopSoundBtn" class="btn btn-outline btn-sm" type="button">
+              ⏹ <span class="bi-am">ዝጋ</span><span class="bi-en">Stop</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Calm Tool 3: Interactive Ripple Pad -->
+        <div id="calm-ripple" class="panel hidden">
+          <p style="margin-top:0; font-size:0.88rem; color:var(--text-muted);">
+            <span class="bi-am">ለስላሳ የውሃ ሞገዶችን ለማየት ስክሪኑን በቀስታ ይንኩ ወይም ያንሸራትቱ።</span>
+            <span class="bi-en">Touch or gently drag across the pad to create calm fading ripples.</span>
+          </p>
+          <div class="ripple-canvas-wrap">
+            <canvas id="rippleCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CAREGIVER STUDIO VIEW (LOCK PROTECTED) -->
+      <section id="view-parent" class="view-section" aria-label="Caregiver Studio">
+        <!-- Lock Gate -->
+        <div id="parentLockGate" class="panel lock-gate">
+          <h2 style="margin-top:0;">
+            <span class="bi-am">የወላጅ እና የአስተማሪ ክፍል</span>
+            <span class="bi-en">Caregiver &amp; Teacher Studio</span>
+          </h2>
+          <p style="color:var(--text-muted); max-width:420px; margin:0 auto;">
+            <span class="bi-am">ልጁ በስህተት ቅንብሮችን እንዳይቀይር፣ ለመክፈት ከታች ያለውን ቁልፍ ለ3 ሰከንድ ተጭነው ይያዙ።</span>
+            <span class="bi-en">Hold the button below for 3 seconds to unlock parent settings.</span>
+          </p>
+
+          <div class="hold-btn-wrap">
+            <svg class="hold-ring-svg" width="148" height="148" viewBox="0 0 148 148">
+              <circle cx="74" cy="74" r="66" fill="none" stroke="var(--border)" stroke-width="8" />
+              <circle id="holdProgressRing" cx="74" cy="74" r="66" fill="none" stroke="var(--primary)" stroke-width="8"
+                stroke-dasharray="414.69" stroke-dashoffset="414.69" stroke-linecap="round" />
+            </svg>
+            <button id="holdUnlockBtn" class="hold-btn" type="button" aria-label="Press and hold 3 seconds to unlock">
+              <span style="font-size:1.5rem;">🔒</span>
+              <span class="bi-am">3 ሰከንድ ይያዙ</span>
+              <span class="bi-en">Hold 3s</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Unlocked Caregiver Studio -->
+        <div id="parentStudioContent" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0; font-size:1.12rem;">
+              <span class="bi-am">የወላጅ ማስተካከያ</span>
+              <span class="bi-en">Caregiver Studio</span>
+            </h2>
+            <button id="lockStudioBtn" class="btn btn-outline btn-sm" type="button">
+              🔒 <span class="bi-am">ቆልፍ</span><span class="bi-en">Lock</span>
+            </button>
+          </div>
+
+          <div class="studio-tabs">
+            <button class="calm-tab-btn active" data-studio="voice" type="button">🎙️ <span class="bi-am">ድምፅ ቅዳ</span><span class="bi-en">Voice Studio</span></button>
+            <button class="calm-tab-btn" data-studio="cards" type="button">➕ <span class="bi-am">ካርዶች</span><span class="bi-en">Custom Cards</span></button>
+            <button class="calm-tab-btn" data-studio="routine" type="button">📋 <span class="bi-am">መርሃ ግብር</span><span class="bi-en">Routine</span></button>
+            <button class="calm-tab-btn" data-studio="profile" type="button">⚙️ <span class="bi-am">መረጃ እና ባክአፕ</span><span class="bi-en">Profile &amp; Backup</span></button>
+          </div>
+
+          <!-- Studio Subtab 1: Family Voice Studio -->
+          <div id="studio-voice" class="panel">
+            <h3 style="margin-top:0; font-size:1rem;">
+              <span class="bi-am">የቤተሰብ ድምፅ መቅጃ (አማርኛ / የሀገር ውስጥ ቋንቋ)</span>
+              <span class="bi-en">Family Voice Recorder (Amharic / Local Languages)</span>
+            </h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
+              <span class="bi-am">የራስዎን ለስላሳ ድምፅ በማንኛውም ካርድ ላይ ይቅዱ፤ ሙሉ በሙሉ ያለ ኢንተርኔት ይቀመጣል።</span>
+              <span class="bi-en">Record your own warm voice on any card. Saved 100% offline on this device.</span>
+            </p>
+            <div class="input-group">
+              <select id="voiceCatFilter" class="input-field">
+                <option value="all">ሁሉም / All Categories</option>
+                <option value="needs">ፍላጎቶች / Needs</option>
+                <option value="feelings">ስሜቶች / Feelings</option>
+                <option value="daily">ዕለታዊ / Daily Life</option>
+                <option value="help">ሰዎች እና እርዳታ / People &amp; Help</option>
+              </select>
+            </div>
+            <div id="voiceCardsList"></div>
+          </div>
+
+          <!-- Studio Subtab 2: Add / Manage Custom Cards -->
+          <div id="studio-cards" class="panel hidden">
+            <h3 style="margin-top:0; font-size:1rem;">
+              <span class="bi-am">አዲስ ካርድ ጨምር</span>
+              <span class="bi-en">Add Custom Card</span>
+            </h3>
+            <form id="addCardForm">
+              <div class="input-group">
+                <label>የአማርኛ ጽሑፍ / Amharic Label *</label>
+                <input id="newCardAm" class="input-field" type="text" placeholder="ምሳሌ፦ አያቴ / ዳቦ" required />
+              </div>
+              <div class="input-group">
+                <label>የእንግሊዝኛ ጽሑፍ / English Label *</label>
+                <input id="newCardEn" class="input-field" type="text" placeholder="e.g. Grandma / Bread" required />
+              </div>
+              <div class="input-group">
+                <label>ምድብ / Category</label>
+                <select id="newCardCat" class="input-field">
+                  <option value="needs">ፍላጎቶች / Needs</option>
+                  <option value="feelings">ስሜቶች / Feelings</option>
+                  <option value="daily">ዕለታዊ / Daily Life</option>
+                  <option value="help">ሰዎች እና እርዳታ / People &amp; Help</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>ፎቶ ወይም ካሜራ / Photo or Camera</label>
+                <input id="newCardPhoto" class="input-field" type="file" accept="image/*" capture="environment" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                ➕ <span class="bi-am">ካርድ አስቀምጥ</span><span class="bi-en">Save Custom Card</span>
+              </button>
+            </form>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+            <h4 style="margin:0 0 10px;"><span class="bi-am">የተጨመሩ ካርዶች</span><span class="bi-en">Your Custom Cards</span></h4>
+            <div id="customCardsManageList"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+            <h4 style="margin:0 0 10px;"><span class="bi-am">መደበኛ ካርዶችን ደብቅ / መልስ</span><span class="bi-en">Hide / Restore Default Cards</span></h4>
+            <div id="defaultCardsToggleList"></div>
+          </div>
+
+          <!-- Studio Subtab 3: Manage Routine -->
+          <div id="studio-routine" class="panel hidden">
+            <h3 style="margin-top:0; font-size:1rem;">
+              <span class="bi-am">የቀን መርሃ ግብር አስተካክል</span>
+              <span class="bi-en">Manage Daily Routine</span>
+            </h3>
+            <div class="input-group">
+              <select id="manageRoutinePeriod" class="input-field">
+                <option value="morning">ጠዋት / Morning</option>
+                <option value="day">ቀን / Day &amp; School</option>
+                <option value="night">ማታ / Evening &amp; Night</option>
+              </select>
+            </div>
+            <div id="manageRoutineList" style="margin-bottom:14px;"></div>
+
+            <form id="addRoutineForm" style="border-top:1px solid var(--border); padding-top:14px;">
+              <div class="input-group">
+                <label>አዲስ ተግባር (አማርኛ) / Step (Amharic) *</label>
+                <input id="newStepAm" class="input-field" type="text" placeholder="ምሳሌ፦ እጅ መታጠብ" required />
+              </div>
+              <div class="input-group">
+                <label>Step (English) *</label>
+                <input id="newStepEn" class="input-field" type="text" placeholder="e.g. Wash hands" required />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="input-group">
+                  <label>ምልክት / Emoji</label>
+                  <input id="newStepIcon" class="input-field" type="text" value="✨" maxlength="4" />
+                </div>
+                <div class="input-group">
+                  <label>ደቂቃ / Minutes</label>
+                  <input id="newStepMins" class="input-field" type="number" value="5" min="1" max="60" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                ➕ <span class="bi-am">ተግባር ጨምር</span><span class="bi-en">Add Routine Step</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Studio Subtab 4: Profile, Display & Backup -->
+          <div id="studio-profile" class="panel hidden">
+            <h3 style="margin-top:0; font-size:1rem;">
+              <span class="bi-am">የልጁ እና የወላጅ መረጃ</span>
+              <span class="bi-en">Child &amp; Caregiver Profile</span>
+            </h3>
+            <form id="profileForm">
+              <div class="input-group">
+                <label>የልጁ ስም / Child's Name</label>
+                <input id="profChildName" class="input-field" type="text" placeholder="ምሳሌ፦ ዳዊት / Dawit" />
+              </div>
+              <div class="input-group">
+                <label>የወላጅ ስም / Caregiver's Name</label>
+                <input id="profCaregiverName" class="input-field" type="text" placeholder="ምሳሌ፦ ወ/ሮ ሐና / Hanna" />
+              </div>
+              <div class="input-group">
+                <label>ዋና ስልክ / Primary Phone (Ethiopia)</label>
+                <input id="profPrimaryPhone" class="input-field" type="tel" placeholder="+251 911 000 000" />
+              </div>
+              <div class="input-group">
+                <label>ተጨማሪ ስልክ / Secondary Phone</label>
+                <input id="profSecondaryPhone" class="input-field" type="tel" placeholder="+251 ..." />
+              </div>
+              <div class="input-group">
+                <label>የማረጋጊያ ማስታወሻ / Calm Notes (Shown on Emergency Card)</label>
+                <textarea id="profCalmNotes" class="input-field" placeholder="ምሳሌ፦ ውሃ ሲሰጠው እና በለስላሳ ድምፅ ሲነገረው ይረጋጋል። / Responds well to calm voice and water."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                💾 <span class="bi-am">መረጃ አስቀምጥ</span><span class="bi-en">Save Profile</span>
+              </button>
+            </form>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+            <h4 style="margin:0 0 10px;"><span class="bi-am">የእይታ ቅንብር</span><span class="bi-en">Display Preferences</span></h4>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              <button id="gridSizeToggleBtn" class="btn btn-outline btn-sm" type="button"></button>
+              <button id="studioDimToggleBtn" class="btn btn-outline btn-sm" type="button">🌙 <span class="bi-am">ብርሃን ቀንስ</span><span class="bi-en">Toggle Dim Mode</span></button>
+              <button id="reopenOnboardingBtn" class="btn btn-outline btn-sm" type="button">👋 <span class="bi-am">መግቢያ መመሪያ</span><span class="bi-en">Welcome Guide</span></button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+            <h4 style="margin:0 0 10px;"><span class="bi-am">ባክአፕ (ያለ ኢንተርኔት)</span><span class="bi-en">Offline JSON Backup</span></h4>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button id="exportBackupBtn" class="btn btn-soft btn-sm" type="button">⬇️ <span class="bi-am">ባክአፕ አውርድ</span><span class="bi-en">Export Backup (.json)</span></button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                ⬆️ <span class="bi-am">ባክአፕ መልስ</span><span class="bi-en">Import Backup</span>
+                <input id="importBackupInput" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STICKY BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-item active" data-view="speak" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="bi-am">መናገሪያ</span><span class="bi-en">Speak</span>
+      </button>
+      <button class="nav-item" data-view="routine" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/>
+        </svg>
+        <span class="bi-am">መርሃ ግብር</span><span class="bi-en">Routine</span>
+      </button>
+      <button class="nav-item" data-view="calm" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9-4.03-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z"/>
+        </svg>
+        <span class="bi-am">መረጋጊያ</span><span class="bi-en">Calm</span>
+      </button>
+      <button class="nav-item" data-view="parent" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+        </svg>
+        <span class="bi-am">ወላጅ</span><span class="bi-en">Parent</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: PUBLIC STIGMA-SHIELD & AWARENESS CARD ==================== -->
+  <div id="shieldModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Emergency Awareness Card">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--amber);">
+          🛡️ <span class="bi-am">የአስቸኳይ ጊዜ እና የግንዛቤ ካርድ</span>
+          <span class="bi-en">Public Stigma-Shield &amp; Awareness Card</span>
+        </h2>
+        <button id="closeShieldBtn" class="btn btn-outline btn-sm" type="button">✕</button>
+      </div>
+
+      <div class="cat-tabs" style="margin-bottom:12px;">
+        <button class="cat-tab active" data-shield-tab="show" type="button"><span class="bi-am">ለአጠገብዎ ላሉ ሰዎች ያሳዩ</span><span class="bi-en">Show Nearby</span></button>
+        <button class="cat-tab" data-shield-tab="facts" type="button"><span class="bi-am">ስለ ኦቲዝም እና የድጋፍ ማዕከላት</span><span class="bi-en">Autism Facts &amp; Ethiopia Support</span></button>
+      </div>
+
+      <!-- Shield Tab 1: Show to Bystanders -->
+      <div id="shield-tab-show">
+        <div class="shield-message-box">
+          <div class="shield-am">
+            «እባክዎ ይረዱኝ — ኦቲዝም አለብኝ።»<br/>
+            ከፍተኛ ድምፅ፣ ብርሃን ወይም ግርግር በፍጥነት ሊያስጨንቀኝ ይችላል። ይህ መጥፎ ባሕርይ አይደለም። እባክዎ ረጋ ይበሉ፣ ትንሽ ቦታ ይስጡኝ፣ ድምፅዎን ዝቅ ያድርጉ፣ እና አስፈላጊ ከሆነ ከታች ላለው ቤተሰቤ ይደውሉ።
+          </div>
+          <div class="shield-en">
+            <strong>"Please understand — I am autistic."</strong><br/>
+            Loud noises, bright lights, or crowds can overwhelm me. This is sensory overload, not bad behavior. Please stay calm, give me a little space, lower your voice, and call my family below if I need help.
+          </div>
+        </div>
+
+        <div id="shieldProfileSummary" class="panel" style="background:var(--bg);"></div>
+
+        <div id="shieldCallButtons"></div>
+
+        <button id="shieldToCalmBtn" class="btn btn-soft" style="width:100%;" type="button">
+          🌿 <span class="bi-am">የመረጋጊያ ክፍል ክፈት</span><span class="bi-en">Open Calm Space</span>
+        </button>
+      </div>
+
+      <!-- Shield Tab 2: Facts & Ethiopian Support -->
+      <div id="shield-tab-facts" class="hidden">
+        <div class="panel" style="background:var(--bg);">
+          <h3 style="margin-top:0; font-size:1rem; color:var(--primary);">እውነታዎች / Key Facts</h3>
+          <ul style="padding-left:18px; margin:0; font-size:0.9rem; line-height:1.6;">
+            <li><strong>ኦቲዝም እርግማን ወይም ተላላፊ በሽታ አይደለም።</strong> የተፈጥሮ የአእምሮ አሠራር ልዩነት ነው፤ በወላጅ ስህተት አይመጣም።<br/><span style="color:var(--text-muted);">Autism is a neurological difference—NOT a curse, NOT contagious, and NOT caused by bad parenting.</span></li>
+            <li style="margin-top:8px;"><strong>እንዴት መርዳት ይቻላል?</strong> 1) ድምፅዎን ዝቅ ያድርጉ 2) ሰዎች እንዳይከቡት ቦታ ይስጡ 3) ረጋ ብለው አጭር ቃላት ይጠቀሙ 4) ለቤተሰቡ ይደውሉ።<br/><span style="color:var(--text-muted);">How to help: 1) Lower your voice 2) Give physical space 3) Use calm, short sentences 4) Contact their family.</span></li>
+          </ul>
+        </div>
+        <div class="panel" style="background:var(--bg);">
+          <h3 style="margin-top:0; font-size:1rem; color:var(--primary);">የኢትዮጵያ የድጋፍ ማዕከላት / Ethiopian Support Reference</h3>
+          <ul style="padding-left:18px; margin:0; font-size:0.9rem; line-height:1.6;">
+            <li><strong>Joy Center for Autism (ጆይ የኦቲዝም ማዕከል)</strong> — Addis Ababa</li>
+            <li><strong>Nehemiah Autism Center (ነህምያ የኦቲዝም ማዕከል)</strong> — Addis Ababa</li>
+            <li><strong>Ethiopian Center for Disability and Development (ECDD)</strong> — Inclusive education &amp; support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: VISUAL ROUTINE TIMER ==================== -->
+  <div id="timerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Visual Countdown Timer">
+    <div class="modal-card" style="max-width:400px; text-align:center;">
+      <div class="modal-header">
+        <h3 id="timerStepTitle" style="margin:0; font-size:1rem;">Timer</h3>
+        <button id="closeTimerBtn" class="btn btn-outline btn-sm" type="button">✕</button>
+      </div>
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px;">
+        <button class="btn btn-outline btn-sm timer-preset" data-mins="2" type="button">2 min</button>
+        <button class="btn btn-outline btn-sm timer-preset" data-mins="5" type="button">5 min</button>
+        <button class="btn btn-outline btn-sm timer-preset" data-mins="10" type="button">10 min</button>
+      </div>
+      <div class="hold-btn-wrap" style="width:170px; height:170px;">
+        <svg class="hold-ring-svg" width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="76" fill="none" stroke="var(--border)" stroke-width="10" />
+          <circle id="timerRing" cx="85" cy="85" r="76" fill="none" stroke="var(--primary)" stroke-width="10"
+            stroke-dasharray="477.52" stroke-dashoffset="0" stroke-linecap="round" />
+        </svg>
+        <div id="timerDisplay" style="font-size:2rem; font-weight:700; color:var(--primary);">05:00</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button id="timerStartPauseBtn" class="btn btn-primary" type="button">▶ Start / ጀምር</button>
+        <button id="timerResetBtn" class="btn btn-outline" type="button">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: FIRST-RUN 3-STEP ONBOARDING ==================== -->
+  <div id="onboardingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Welcome to Lisan">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--primary);">እንኳን ወደ ልሳን በደህና መጡ / Welcome to Lisan</h2>
+        <button id="skipOnboardingBtn" class="btn btn-outline btn-sm" type="button">ለአሁኑ እለፍ / Skip</button>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="onboard-step-1">
+        <p style="font-size:0.95rem;">ቋንቋ ይምረጡ / Choose your preferred display language:</p>
+        <div style="display:grid; gap:10px; margin-bottom:18px;">
+          <button class="btn btn-outline onboard-lang-btn" data-lang="both" type="button">🇪🇹 ሁለቱም — አማርኛ እና እንግሊዝኛ (Bilingual)</button>
+          <button class="btn btn-outline onboard-lang-btn" data-lang="am" type="button">አማርኛ ብቻ (Amharic Only)</button>
+          <button class="btn btn-outline onboard-lang-btn" data-lang="en" type="button">English Only</button>
+        </div>
+        <button id="onboardNext1" class="btn btn-primary" style="width:100%;" type="button">ቀጥል / Next →</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="onboard-step-2" class="hidden">
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0;">ይህ መረጃ በአስቸኳይ ጊዜ ካርድ ላይ ብቻ ይታያል (በስልክዎ ውስጥ ይቀመጣል)።</p>
+        <div class="input-group">
+          <label>የልጁ ስም / Child's Name</label>
+          <input id="obChildName" class="input-field" type="text" placeholder="ምሳሌ፦ ዳዊት / Dawit" />
+        </div>
+        <div class="input-group">
+          <label>የወላጅ ስም / Caregiver's Name</label>
+          <input id="obCaregiverName" class="input-field" type="text" placeholder="ምሳሌ፦ ሐና / Hanna" />
+        </div>
+        <div class="input-group">
+          <label>ስልክ ቁጥር / Phone Number</label>
+          <input id="obPrimaryPhone" class="input-field" type="tel" value="+251" />
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button id="onboardBack2" class="btn btn-outline" type="button">← Back</button>
+          <button id="onboardNext2" class="btn btn-primary" style="flex:1;" type="button">ቀጥል / Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="onboard-step-3" class="hidden" style="text-align:center;">
+        <div style="font-size:2.6rem; margin-bottom:8px;">🎙️</div>
+        <h3 style="margin:0 0 8px;">የቤተሰብ ድምፅ ይቅዱ / Record Your Family Voice</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:18px;">
+          በ«ወላጅ» ክፍል ውስጥ በመግባት የራስዎን ለስላሳ የአማርኛ ድምፅ በማንኛውም ምስል ላይ መቅዳት ይችላሉ። ሁሉም ነገር ያለ ኢንተርኔት ይሠራል።<br/><br/>
+          Inside Parent Mode, you can record your own warm Amharic voice on any picture card. Everything works 100% offline.
+        </p>
+        <button id="onboardFinishBtn" class="btn btn-primary" style="width:100%;" type="button">ጀምር / Start Using Lisan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       LISAN (ልሳን) — COMPLETE OFFLINE-FIRST APPLICATION ENGINE
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. INDEXEDDB WRAPPER (LisanDB) FOR AUDIO BLOBS & CUSTOM CARDS
+         ------------------------------------------------------------------------ */
+      const LisanDB = {
+        dbName: 'LisanOfflineDB',
+        version: 1,
+        db: null,
+        init() {
+          return new Promise((resolve) => {
+            if (!window.indexedDB) { resolve(null); return; }
+            const req = indexedDB.open(this.dbName, this.version);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('audioBlobs')) {
+                db.createObjectStore('audioBlobs', { keyPath: 'cardId' });
+              }
+              if (!db.objectStoreNames.contains('customCards')) {
+                db.createObjectStore('customCards', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+            req.onerror = () => resolve(null);
+          });
+        },
+        put(storeName, value) {
+          return new Promise((resolve) => {
+            if (!this.db) { resolve(false); return; }
+            const tx = this.db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(value);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        },
+        delete(storeName, key) {
+          return new Promise((resolve) => {
+            if (!this.db) { resolve(false); return; }
+            const tx = this.db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        },
+        getAll(storeName) {
+          return new Promise((resolve) => {
+            if (!this.db) { resolve([]); return; }
+            const tx = this.db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        }
+      };
+
+      /* ------------------------------------------------------------------------
+         2. 24 CULTURALLY RELEVANT ETHIOPIAN AAC CARDS WITH INLINE SVG ART
+         ------------------------------------------------------------------------ */
+      const DEFAULT_CARDS = [
+        // NEEDS
+        { id: 'water', cat: 'needs', am: 'ውሃ', en: 'Water', svg: '<svg viewBox="0 0 64 64"><path d="M18 14h28l-4 38a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4L18 14z" fill="#D5EEF5" stroke="#2F6F6A" stroke-width="3"/><path d="M21 28h22l-2.5 22H23.5L21 28z" fill="#5CB3CC"/><circle cx="30" cy="38" r="2.5" fill="#fff" opacity="0.7"/></svg>' },
+        { id: 'injera', cat: 'needs', am: 'እንጀራ እና ምግብ', en: 'Injera & Food', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="23" fill="#E8D7B9" stroke="#9C7A4C" stroke-width="3"/><circle cx="32" cy="34" r="18" fill="#DFC8A2"/><circle cx="26" cy="29" r="6" fill="#B84A39"/><circle cx="39" cy="30" r="5.5" fill="#D99B38"/><circle cx="32" cy="41" r="6" fill="#4E8A57"/><circle cx="24" cy="40" r="3.5" fill="#F2E9DC"/></svg>' },
+        { id: 'toilet', cat: 'needs', am: 'ሽንት ቤት', en: 'Toilet', svg: '<svg viewBox="0 0 64 64"><rect x="18" y="10" width="12" height="22" rx="3" fill="#E6F0EE" stroke="#2F6F6A" stroke-width="3"/><path d="M18 32h30v6a14 14 0 0 1-14 14h-4a12 12 0 0 1-12-12v-8z" fill="#FFFFFF" stroke="#2F6F6A" stroke-width="3"/><rect x="24" y="52" width="16" height="5" rx="2" fill="#2F6F6A"/></svg>' },
+        { id: 'rest', cat: 'needs', am: 'እረፍት እፈልጋለሁ', en: 'I Need Rest', svg: '<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="14" rx="7" fill="#E6F0EE" stroke="#2F6F6A" stroke-width="3"/><path d="M40 12a12 12 0 1 0 12 14 9 9 0 1 1-12-14z" fill="#D99B52"/></svg>' },
+        { id: 'tea', cat: 'needs', am: 'ሻይ ወይም ወተት', en: 'Tea or Milk', svg: '<svg viewBox="0 0 64 64"><path d="M16 24h26v18a11 11 0 0 1-11 11h-4a11 11 0 0 1-11-11V24z" fill="#FAF1E6" stroke="#8C5A2B" stroke-width="3"/><path d="M42 28h5a5 5 0 0 1 0 10h-5" fill="none" stroke="#8C5A2B" stroke-width="3"/><path d="M24 14c0 3 2 4 2 6M32 14c0 3 2 4 2 6" stroke="#C98A42" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+        { id: 'hungry', cat: 'needs', am: 'ረሃብተኛ ነኝ', en: 'I Am Hungry', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#FFF" stroke="#2F6F6A" stroke-width="3"/><circle cx="32" cy="34" r="13" fill="none" stroke="#DCE5E3" stroke-width="2.5"/><path d="M10 18v28M10 18v8M7 18v8M13 18v8" stroke="#C98A42" stroke-width="2.5" stroke-linecap="round"/><path d="M54 18v28" stroke="#C98A42" stroke-width="3" stroke-linecap="round"/></svg>' },
+
+        // FEELINGS
+        { id: 'happy', cat: 'feelings', am: 'ደስተኛ ነኝ', en: 'I Am Happy', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FBE5B8" stroke="#C98A42" stroke-width="3"/><circle cx="24" cy="27" r="2.8" fill="#1F2D2C"/><circle cx="40" cy="27" r="2.8" fill="#1F2D2C"/><path d="M22 37c3 6 17 6 20 0" fill="none" stroke="#1F2D2C" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: 'overwhelmed', cat: 'feelings', am: 'ተጨንቄያለሁ', en: 'I Am Overwhelmed', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#E8E4F3" stroke="#6A5B8E" stroke-width="3"/><circle cx="25" cy="30" r="2.5" fill="#1F2D2C"/><circle cx="39" cy="30" r="2.5" fill="#1F2D2C"/><path d="M24 42q4-4 8 0t8 0" fill="none" stroke="#1F2D2C" stroke-width="2.8" stroke-linecap="round"/><path d="M20 12q6-5 12 0t12 0" fill="none" stroke="#6A5B8E" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+        { id: 'too_loud', cat: 'feelings', am: 'ድምፅ በዛብኝ', en: 'It Is Too Loud', svg: '<svg viewBox="0 0 64 64"><path d="M12 26h10l12-10v32L22 38H12z" fill="#C98A42" stroke="#8C5A2B" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 24c4 4 4 12 0 16M46 18c7 7 7 21 0 28" fill="none" stroke="#B3534A" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: 'pain', cat: 'feelings', am: 'አመመኝ', en: 'I Am In Pain', svg: '<svg viewBox="0 0 64 64"><rect x="12" y="24" width="40" height="16" rx="8" transform="rotate(-35 32 32)" fill="#F7DFD6" stroke="#B3534A" stroke-width="3"/><circle cx="32" cy="32" r="2" fill="#B3534A"/><circle cx="27" cy="29" r="1.5" fill="#B3534A"/><circle cx="37" cy="35" r="1.5" fill="#B3534A"/></svg>' },
+        { id: 'scared', cat: 'feelings', am: 'ፈርቻለሁ', en: 'I Am Scared', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#DCEBF2" stroke="#4D7E94" stroke-width="3"/><circle cx="24" cy="27" r="3.2" fill="#1F2D2C"/><circle cx="40" cy="27" r="3.2" fill="#1F2D2C"/><ellipse cx="32" cy="41" rx="5" ry="6" fill="#1F2D2C"/></svg>' },
+        { id: 'upset', cat: 'feelings', am: 'ተናድጃለሁ', en: 'I Am Upset', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#F5DCD9" stroke="#B3534A" stroke-width="3"/><path d="M20 24l8 3M44 24l-8 3" stroke="#1F2D2C" stroke-width="2.8" stroke-linecap="round"/><circle cx="25" cy="30" r="2.5" fill="#1F2D2C"/><circle cx="39" cy="30" r="2.5" fill="#1F2D2C"/><path d="M24 43c3-4 13-4 16 0" fill="none" stroke="#1F2D2C" stroke-width="3" stroke-linecap="round"/></svg>' },
+
+        // DAILY LIFE
+        { id: 'home', cat: 'daily', am: 'ቤት', en: 'Home', svg: '<svg viewBox="0 0 64 64"><path d="M10 30L32 12l22 18" fill="none" stroke="#C98A42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="30" width="32" height="24" rx="2" fill="#E6F0EE" stroke="#2F6F6A" stroke-width="3"/><rect x="27" y="40" width="10" height="14" fill="#C98A42"/></svg>' },
+        { id: 'school', cat: 'daily', am: 'ትምህርት ቤት', en: 'School', svg: '<svg viewBox="0 0 64 64"><path d="M12 20h18a4 4 0 0 1 4 4v26H12V20z" fill="#E6F0EE" stroke="#2F6F6A" stroke-width="3"/><path d="M52 20H34a4 4 0 0 0-4 4v26h22V20z" fill="#FAF1E6" stroke="#2F6F6A" stroke-width="3"/></svg>' },
+        { id: 'play', cat: 'daily', am: 'መጫወት እፈልጋለሁ', en: 'I Want to Play', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="#FFFFFF" stroke="#2F6F6A" stroke-width="3"/><polygon points="32,22 40,28 37,38 27,38 24,28" fill="#2F6F6A"/></svg>' },
+        { id: 'quiet', cat: 'daily', am: 'ፀጥታ እፈልጋለሁ', en: 'Quiet Please', svg: '<svg viewBox="0 0 64 64"><path d="M16 46C16 24 34 14 50 14c0 18-10 34-34 32z" fill="#CFE6DA" stroke="#2F6F6A" stroke-width="3"/><path d="M16 46L38 26" stroke="#2F6F6A" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+        { id: 'outside', cat: 'daily', am: 'ወደ ውጭ መውጣት', en: 'Go Outside', svg: '<svg viewBox="0 0 64 64"><circle cx="46" cy="18" r="8" fill="#E5B454"/><circle cx="24" cy="30" r="13" fill="#7AB38A" stroke="#2F6F6A" stroke-width="2.5"/><rect x="21" y="42" width="6" height="12" fill="#8C5A2B"/></svg>' },
+        { id: 'taxi', cat: 'daily', am: 'መኪና / ታክሲ', en: 'Car / Taxi', svg: '<svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="24" rx="6" fill="#FFFFFF" stroke="#2B679B" stroke-width="3"/><rect x="8" y="32" width="48" height="12" rx="3" fill="#2B679B"/><rect x="14" y="24" width="12" height="7" rx="1.5" fill="#D5EEF5"/><rect x="30" y="24" width="12" height="7" rx="1.5" fill="#D5EEF5"/><circle cx="20" cy="46" r="5" fill="#1F2D2C"/><circle cx="44" cy="46" r="5" fill="#1F2D2C"/></svg>' },
+
+        // PEOPLE & HELP
+        { id: 'help', cat: 'help', am: 'እርዳታ እፈልጋለሁ', en: 'Help Me', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FAF1E6" stroke="#C98A42" stroke-width="3"/><path d="M32 20v24M20 32h24" stroke="#C98A42" stroke-width="6" stroke-linecap="round"/></svg>' },
+        { id: 'stop', cat: 'help', am: 'አቁም / ይብቃ', en: 'Stop', svg: '<svg viewBox="0 0 64 64"><polygon points="22,10 42,10 54,22 54,42 42,54 22,54 10,42 10,22" fill="#F5DCD9" stroke="#B3534A" stroke-width="3"/><path d="M24 36V22a2.5 2.5 0 0 1 5 0v8M29 28V19a2.5 2.5 0 0 1 5 0v9M34 28V20a2.5 2.5 0 0 1 5 0v14a8 8 0 0 1-8 8h-3a6 6 0 0 1-6-6v-4" fill="none" stroke="#B3534A" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+        { id: 'yes', cat: 'help', am: 'አዎ', en: 'Yes', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#E6F4EC" stroke="#2E7D5B" stroke-width="3"/><path d="M21 33l8 8 15-16" fill="none" stroke="#2E7D5B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+        { id: 'no', cat: 'help', am: 'አይ', en: 'No', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FBECEB" stroke="#B3534A" stroke-width="3"/><path d="M23 23l18 18M41 23L23 41" stroke="#B3534A" stroke-width="4.5" stroke-linecap="round"/></svg>' },
+        { id: 'mom', cat: 'help', am: 'እናት', en: 'Mom', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11" fill="#E5B993" stroke="#7A4F2B" stroke-width="2.5"/><path d="M16 52c0-10 7-16 16-16s16 6 16 16" fill="#C98A42" stroke="#7A4F2B" stroke-width="2.5"/><path d="M21 20c2-8 20-8 22 0" fill="none" stroke="#2F6F6A" stroke-width="4" stroke-linecap="round"/></svg>' },
+        { id: 'dad', cat: 'help', am: 'አባት', en: 'Dad', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11" fill="#D9A77E" stroke="#5E3C20" stroke-width="2.5"/><path d="M16 52c0-10 7-16 16-16s16 6 16 16" fill="#2F6F6A" stroke="#1F4D4A" stroke-width="2.5"/></svg>' }
+      ];
+
+      const DEFAULT_ROUTINES = {
+        morning: [
+          { id: 'm1', am: 'መነሳት', en: 'Wake up', icon: '🌅', mins: 5 },
+          { id: 'm2', am: 'ፊት መታጠብ', en: 'Wash face', icon: '💧', mins: 5 },
+          { id: 'm3', am: 'ቁርስ መብላት', en: 'Eat breakfast', icon: '🍽️', mins: 15 },
+          { id: 'm4', am: 'ልብስ መልበስ', en: 'Wear clothes', icon: '👕', mins: 10 },
+          { id: 'm5', am: 'ወደ ትምህርት ቤት መሄድ', en: 'Go to school', icon: '🎒', mins: 10 }
+        ],
+        day: [
+          { id: 'd1', am: 'ትምህርት', en: 'Study / Class', icon: '📖', mins: 30 },
+          { id: 'd2', am: 'ምሳ', en: 'Lunch', icon: '🍲', mins: 20 },
+          { id: 'd3', am: 'እረፍት', en: 'Short Rest', icon: '🛋️', mins: 15 },
+          { id: 'd4', am: 'የጨዋታ ጊዜ', en: 'Play time', icon: '⚽', mins: 20 },
+          { id: 'd5', am: 'የቤት ሥራ', en: 'Homework', icon: '✏️', mins: 20 }
+        ],
+        night: [
+          { id: 'n1', am: 'እራት', en: 'Dinner', icon: '🍽️', mins: 20 },
+          { id: 'n2', am: 'ጥርስ መቦረሽ', en: 'Brush teeth', icon: '🪥', mins: 5 },
+          { id: 'n3', am: 'የፀጥታ ጊዜ', en: 'Quiet calm time', icon: '🌿', mins: 15 },
+          { id: 'n4', am: 'መተኛት', en: 'Sleep', icon: '🌙', mins: 10 }
+        ]
+      };
+
+      /* ------------------------------------------------------------------------
+         3. APPLICATION STATE & PERSISTENCE HELPERS
+         ------------------------------------------------------------------------ */
+      const LS_KEYS = {
+        prefs: 'lisan_prefs_v1',
+        profile: 'lisan_profile_v1',
+        routines: 'lisan_routines_v1',
+        checks: 'lisan_routine_checks_v1'
+      };
+
+      let prefs = {
+        lang: 'both',
+        grid: 'standard',
+        dimMode: false,
+        speakMode: 'instant',
+        onboardingDone: false,
+        hiddenDefaultIds: []
+      };
+
+      let profile = {
+        childName: '',
+        caregiverName: '',
+        primaryPhone: '+251',
+        secondaryPhone: '',
+        calmNotes: ''
+      };
+
+      let routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+      let routineChecks = { date: todayStr(), checked: {} };
+      let customCards = [];
+      let audioMap = new Map(); // cardId -> Blob
+
+      let activeCategory = 'all';
+      let activeRoutinePeriod = 'morning';
+      let sentenceStrip = [];
+      let studioUnlocked = false;
+      let isPlayingStrip = false;
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function loadLocalState() {
+        try {
+          const p = JSON.parse(localStorage.getItem(LS_KEYS.prefs));
+          if (p) prefs = Object.assign(prefs, p);
+          const pr = JSON.parse(localStorage.getItem(LS_KEYS.profile));
+          if (pr) profile = Object.assign(profile, pr);
+          const rt = JSON.parse(localStorage.getItem(LS_KEYS.routines));
+          if (rt && rt.morning) routines = rt;
+          const ck = JSON.parse(localStorage.getItem(LS_KEYS.checks));
+          if (ck && ck.date === todayStr()) {
+            routineChecks = ck;
+          } else {
+            routineChecks = { date: todayStr(), checked: {} };
+            localStorage.setItem(LS_KEYS.checks, JSON.stringify(routineChecks));
+          }
+        } catch (e) {
+          // Graceful fallback to defaults
+        }
+      }
+
+      function savePrefs() { localStorage.setItem(LS_KEYS.prefs, JSON.stringify(prefs)); }
+      function saveProfile() { localStorage.setItem(LS_KEYS.profile, JSON.stringify(profile)); }
+      function saveRoutines() { localStorage.setItem(LS_KEYS.routines, JSON.stringify(routines)); }
+      function saveChecks() { localStorage.setItem(LS_KEYS.checks, JSON.stringify(routineChecks)); }
+
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        box.textContent = msg;
+        box.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => box.classList.remove('show'), 2800);
+      }
+
+      function getAllVisibleCards() {
+        const visibleDefaults = DEFAULT_CARDS.filter(c => !prefs.hiddenDefaultIds.includes(c.id));
+        return [...visibleDefaults, ...customCards];
+      }
+
+      function getCardById(id) {
+        return DEFAULT_CARDS.find(c => c.id === id) || customCards.find(c => c.id === id);
+      }
+
+      /* ------------------------------------------------------------------------
+         4. AUDIO ENGINE: FAMILY RECORDING + GENTLE MARIMBA CHIME + SPEECH
+         ------------------------------------------------------------------------ */
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playGentleChime() {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // Warm C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12); // E5
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } catch (e) {}
+      }
+
+      function speakCard(card) {
+        return new Promise((resolve) => {
+          if (!card) { resolve(); return; }
+          const recordedBlob = audioMap.get(card.id);
+          if (recordedBlob) {
+            try {
+              const url = URL.createObjectURL(recordedBlob);
+              const audio = new Audio(url);
+              audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+              audio.onerror = () => { URL.revokeObjectURL(url); playGentleChime(); resolve(); };
+              audio.play().catch(() => { playGentleChime(); resolve(); });
+              return;
+            } catch (e) {}
+          }
+          // Fallback: Gentle marimba chime + Web Speech API
+          playGentleChime();
+          try {
+            if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const utt = new SpeechSynthesisUtterance(card.en || card.am);
+              utt.rate = 0.92;
+              utt.onend = () => resolve();
+              utt.onerror = () => resolve();
+              window.speechSynthesis.speak(utt);
+              setTimeout(resolve, 1600);
+              return;
+            }
+          } catch (e) {}
+          setTimeout(resolve, 500);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         5. LANGUAGE, THEME & NAVIGATION
+         ------------------------------------------------------------------------ */
+      function applyPrefsUI() {
+        document.body.classList.remove('lang-am', 'lang-en');
+        if (prefs.lang === 'am') document.body.classList.add('lang-am');
+        if (prefs.lang === 'en') document.body.classList.add('lang-en');
+
+        const langNames = { both: 'ሁለቱም / Both', am: 'አማርኛ', en: 'English' };
+        document.getElementById('langToggleLabel').textContent = langNames[prefs.lang];
+
+        document.body.classList.toggle('dim-mode', !!prefs.dimMode);
+
+        const gridEl = document.getElementById('aacGrid');
+        gridEl.classList.toggle('grid-large', prefs.grid === 'large');
+
+        const modeLabel = document.getElementById('speakModeLabel');
+        const modeBtn = document.getElementById('speakModeBtn');
+        if (prefs.speakMode === 'instant') {
+          modeLabel.innerHTML = '<span class="bi-am">በቀጥታ ተናገር</span><span class="bi-en">Instant Speak</span>';
+          modeBtn.classList.add('active');
+        } else {
+          modeLabel.innerHTML = '<span class="bi-am">ዓረፍተ ነገር ገንባ</span><span class="bi-en">Build Only</span>';
+          modeBtn.classList.remove('active');
+        }
+
+        const gridBtn = document.getElementById('gridSizeToggleBtn');
+        if (gridBtn) {
+          gridBtn.textContent = prefs.grid === 'large'
+            ? '📐 Grid: Large (2-Col)'
+            : '📐 Grid: Standard';
+        }
+      }
+
+      function switchView(viewName) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === viewName);
+        });
+        if (viewName === 'calm') {
+          resizeRippleCanvas();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         6. MODULE 1: SPEAK BOARD RENDERING & INTERACTION
+         ------------------------------------------------------------------------ */
+      function renderSpeakBoard() {
+        const grid = document.getElementById('aacGrid');
+        const cards = getAllVisibleCards().filter(c => activeCategory === 'all' || c.cat === activeCategory);
+        grid.innerHTML = '';
+
+        cards.forEach(card => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'aac-card';
+          btn.dataset.cat = card.cat;
+          btn.dataset.id = card.id;
+
+          const hasVoice = audioMap.has(card.id);
+          const visualHtml = card.imageDataUrl
+            ? `<img src="${card.imageDataUrl}" alt="${card.en}" />`
+            : card.svg;
+
+          btn.innerHTML = `
+            ${hasVoice ? '<span class="mic-badge" title="Family Voice Recorded">🎙</span>' : ''}
+            <div class="aac-visual">${visualHtml}</div>
+            <div class="aac-label">
+              <span class="bi-am">${escapeHtml(card.am)}</span>
+              <span class="bi-en">${escapeHtml(card.en)}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            btn.classList.add('speaking');
+            setTimeout(() => btn.classList.remove('speaking'), 420);
+
+            if (sentenceStrip.length < 6) {
+              sentenceStrip.push(card.id);
+              renderSentenceStrip();
+            } else {
+              showToast('ከፍተኛው 6 ካርዶች ነው / Max 6 cards in strip');
+            }
+
+            if (prefs.speakMode === 'instant') {
+              speakCard(card);
+            }
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderSentenceStrip(activeIndex = -1) {
+        const container = document.getElementById('sentenceTiles');
+        if (sentenceStrip.length === 0) {
+          container.innerHTML = `
+            <div class="sentence-placeholder">
+              <span class="bi-am">ለመናገር ከታች ያሉትን ምስሎች ይንኩ...</span>
+              <span class="bi-en">Tap pictures below to speak or build a sentence...</span>
+            </div>`;
+          return;
+        }
+        container.innerHTML = '';
+        sentenceStrip.forEach((id, idx) => {
+          const card = getCardById(id);
+          if (!card) return;
+          const tile = document.createElement('div');
+          tile.className = 'mini-tile' + (idx === activeIndex ? ' playing' : '');
+          const thumb = card.imageDataUrl ? `<img src="${card.imageDataUrl}" alt="" />` : card.svg;
+          tile.innerHTML = `
+            <div class="mini-tile-thumb">${thumb}</div>
+            <div><span class="bi-am">${escapeHtml(card.am)}</span><span class="bi-en">${escapeHtml(card.en)}</span></div>
+          `;
+          container.appendChild(tile);
+        });
+      }
+
+      async function playSentenceStrip() {
+        if (isPlayingStrip || sentenceStrip.length === 0) return;
+        isPlayingStrip = true;
+        for (let i = 0; i < sentenceStrip.length; i++) {
+          renderSentenceStrip(i);
+          const card = getCardById(sentenceStrip[i]);
+          await speakCard(card);
+          await new Promise(r => setTimeout(r, 180));
+        }
+        renderSentenceStrip(-1);
+        isPlayingStrip = false;
+      }
+
+      /* ------------------------------------------------------------------------
+         7. MODULE 2: VISUAL DAILY ROUTINE & GENTLE COUNTDOWN TIMER
+         ------------------------------------------------------------------------ */
+      function renderRoutine() {
+        const list = routines[activeRoutinePeriod] || [];
+        const listEl = document.getElementById('routineList');
+        const bannerEl = document.getElementById('nowNextBanner');
+        const praiseEl = document.getElementById('routinePraise');
+
+        const doneCount = list.filter(s => routineChecks.checked[s.id]).length;
+        const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+        document.getElementById('routineProgressText').textContent = `${doneCount} / ${list.length} ተጠናቋል`;
+        document.getElementById('routineProgressFill').style.width = `${pct}%`;
+
+        // Now & Next Banner
+        const unchecked = list.filter(s => !routineChecks.checked[s.id]);
+        if (unchecked.length > 0) {
+          const nowStep = unchecked[0];
+          const nextStep = unchecked[1];
+          bannerEl.innerHTML = `
+            <div class="now-card">
+              <div class="routine-icon">${nowStep.icon}</div>
+              <div>
+                <div style="font-size:0.75rem; font-weight:700; color:var(--primary); text-transform:uppercase;">አሁን / NOW</div>
+                <div><span class="bi-am">${escapeHtml(nowStep.am)}</span><span class="bi-en">${escapeHtml(nowStep.en)}</span></div>
+              </div>
+            </div>
+            <div class="next-card">
+              <div class="routine-icon">${nextStep ? nextStep.icon : '⭐'}</div>
+              <div>
+                <div style="font-size:0.75rem; font-weight:700; color:var(--amber); text-transform:uppercase;">ቀጥሎ / NEXT</div>
+                <div>${nextStep
+                  ? `<span class="bi-am">${escapeHtml(nextStep.am)}</span><span class="bi-en">${escapeHtml(nextStep.en)}</span>`
+                  : `<span class="bi-am">ሁሉም ይጠናቀቃል!</span><span class="bi-en">All done next!</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          bannerEl.innerHTML = '';
+        }
+
+        // Checklist Cards
+        listEl.innerHTML = '';
+        list.forEach(step => {
+          const isDone = !!routineChecks.checked[step.id];
+          const row = document.createElement('div');
+          row.className = 'routine-item' + (isDone ? ' done' : '');
+          row.innerHTML = `
+            <button class="routine-left" type="button">
+              <div class="routine-icon">${step.icon}</div>
+              <div>
+                <div style="font-size:0.98rem;"><span class="bi-am">${escapeHtml(step.am)}</span><span class="bi-en">${escapeHtml(step.en)}</span></div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">⏱ ${step.mins || 5} min</div>
+              </div>
+            </button>
+            <div class="routine-actions">
+              <button class="btn btn-outline btn-sm open-timer-btn" type="button" title="Visual Timer">⏱</button>
+              <button class="check-circle" type="button" aria-label="Toggle Complete">✓</button>
+            </div>
+          `;
+          const toggleStep = () => {
+            routineChecks.checked[step.id] = !routineChecks.checked[step.id];
+            saveChecks();
+            if (routineChecks.checked[step.id]) playGentleChime();
+            renderRoutine();
+          };
+          row.querySelector('.routine-left').addEventListener('click', toggleStep);
+          row.querySelector('.check-circle').addEventListener('click', toggleStep);
+          row.querySelector('.open-timer-btn').addEventListener('click', () => openTimerModal(step));
+          listEl.appendChild(row);
+        });
+
+        praiseEl.classList.toggle('hidden', !(list.length > 0 && doneCount === list.length));
+      }
+
+      // Gentle Countdown Timer Logic
+      let timerTotalSec = 300;
+      let timerRemSec = 300;
+      let timerInterval = null;
+
+      function openTimerModal(step) {
+        document.getElementById('timerStepTitle').textContent = `${step.icon} ${step.am} / ${step.en}`;
+        setTimerMinutes(step.mins || 5);
+        document.getElementById('timerModal').classList.add('open');
+      }
+
+      function setTimerMinutes(mins) {
+        stopTimer();
+        timerTotalSec = mins * 60;
+        timerRemSec = timerTotalSec;
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(timerRemSec / 60)).padStart(2, '0');
+        const s = String(timerRemSec % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        const circumference = 477.52;
+        const ratio = timerTotalSec > 0 ? timerRemSec / timerTotalSec : 0;
+        document.getElementById('timerRing').style.strokeDashoffset = circumference * (1 - ratio);
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerStartPauseBtn').textContent = '▶ Start / ጀምር';
+      }
+
+      /* ------------------------------------------------------------------------
+         8. MODULE 3: CALM SPACE (BREATHING, SOUNDSCAPES, RIPPLE PAD)
+         ------------------------------------------------------------------------ */
+      let breathRunning = true;
+      let breathSlowMode = false; // false: 4-2-4, true: 5-2-5
+      let breathPhase = 0; // 0: In, 1: Hold, 2: Out
+      let breathSecLeft = 4;
+
+      function runBreathTick() {
+        if (!breathRunning) return;
+        const dur = breathSlowMode ? [5, 2, 5] : [4, 2, 4];
+        const circle = document.getElementById('breathCircle');
+        const cue = document.getElementById('breathCue');
+
+        circle.textContent = breathSecLeft;
+        if (breathPhase === 0) {
+          circle.style.transition = `transform ${dur[0] * 1000}ms ease-in-out`;
+          circle.style.transform = 'scale(1.65)';
+          cue.innerHTML = '<span class="bi-am">በቀስታ ተንፍስ</span><span class="bi-en">Breathe In</span>';
+        } else if (breathPhase === 1) {
+          cue.innerHTML = '<span class="bi-am">በቀስታ ያዝ</span><span class="bi-en">Hold Gently</span>';
+        } else {
+          circle.style.transition = `transform ${dur[2] * 1000}ms ease-in-out`;
+          circle.style.transform = 'scale(1)';
+          cue.innerHTML = '<span class="bi-am">በቀስታ አውጣ</span><span class="bi-en">Breathe Out</span>';
+        }
+
+        breathSecLeft--;
+        if (breathSecLeft <= 0) {
+          breathPhase = (breathPhase + 1) % 3;
+          breathSecLeft = dur[breathPhase];
+        }
+      }
+      setInterval(runBreathTick, 1000);
+
+      // Offline Web Audio API Soundscapes (Rain, Ocean, Hum)
+      let activeSoundNodes = null;
+      let activeSoundName = null;
+      let soundGainNode = null;
+
+      function stopSoundscape() {
+        if (activeSoundNodes) {
+          activeSoundNodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} });
+          activeSoundNodes = null;
+        }
+        activeSoundName = null;
+        document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('playing'));
+      }
+
+      function startSoundscape(type) {
+        if (activeSoundName === type) { stopSoundscape(); return; }
+        stopSoundscape();
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const vol = (Number(document.getElementById('soundVol').value) / 100) * 0.25;
+        soundGainNode = ctx.createGain();
+        soundGainNode.gain.setValueAtTime(vol, ctx.currentTime);
+        soundGainNode.connect(ctx.destination);
+
+        const nodes = [soundGainNode];
+
+        if (type === 'rain' || type === 'ocean') {
+          const bufferSize = ctx.sampleRate * 3;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (type === 'rain') {
+              // Soft Pink Noise
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              data[i] = (b0 + b1 + b2 + white * 0.05) * 0.8;
+            } else {
+              // Warm Brown Noise
+              lastOut = (lastOut + 0.02 * white) / 1.02;
+              data[i] = lastOut * 3.0;
+            }
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = type === 'rain' ? 900 : 340;
+
+          if (type === 'ocean') {
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.12;
+            lfoGain.gain.value = 180;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+            nodes.push(lfo);
+          }
+
+          src.connect(filter);
+          filter.connect(soundGainNode);
+          src.start();
+          nodes.push(src);
+        } else if (type === 'hum') {
+          [174, 261.63].forEach(freq => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const g = ctx.createGain();
+            g.gain.value = 0.3;
+            osc.connect(g);
+            g.connect(soundGainNode);
+            osc.start();
+            nodes.push(osc);
+          });
+        }
+
+        activeSoundNodes = nodes;
+        activeSoundName = type;
+        document.querySelectorAll('.sound-card').forEach(c => {
+          c.classList.toggle('playing', c.dataset.sound === type);
+        });
+      }
+
+      // Calm Ripple Canvas
+      const rippleCanvas = document.getElementById('rippleCanvas');
+      const rCtx = rippleCanvas.getContext('2d');
+      let ripples = [];
+
+      function resizeRippleCanvas() {
+        const rect = rippleCanvas.parentElement.getBoundingClientRect();
+        if (rect.width > 0) {
+          rippleCanvas.width = rect.width;
+          rippleCanvas.height = rect.height;
+        }
+      }
+
+      function spawnRipple(clientX, clientY) {
+        const rect = rippleCanvas.getBoundingClientRect();
+        const colors = ['rgba(47, 111, 106, ', 'rgba(93, 168, 161, ', 'rgba(201, 138, 66, '];
+        ripples.push({
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          r: 8,
+          maxR: 95 + Math.random() * 55,
+          alpha: 0.55,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      function animateRipples() {
+        if (rCtx && rippleCanvas.width > 0) {
+          rCtx.clearRect(0, 0, rippleCanvas.width, rippleCanvas.height);
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 1.1;
+            rp.alpha -= 0.006;
+            if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            rCtx.beginPath();
+            rCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            rCtx.strokeStyle = rp.color + rp.alpha.toFixed(3) + ')';
+            rCtx.lineWidth = 3;
+            rCtx.stroke();
+          }
+        }
+        requestAnimationFrame(animateRipples);
+      }
+
+      /* ------------------------------------------------------------------------
+         9. MODULE 4: PUBLIC STIGMA-SHIELD MODAL
+         ------------------------------------------------------------------------ */
+      function renderShieldProfile() {
+        const summary = document.getElementById('shieldProfileSummary');
+        const calls = document.getElementById('shieldCallButtons');
+
+        summary.innerHTML = `
+          <div><strong>የልጁ ስም / Name:</strong> ${escapeHtml(profile.childName || '—')}</div>
+          <div><strong>ወላጅ / Caregiver:</strong> ${escapeHtml(profile.caregiverName || '—')}</div>
+          ${profile.calmNotes ? `<div style="margin-top:6px; color:var(--primary);"><strong>ማስታወሻ / Note:</strong> ${escapeHtml(profile.calmNotes)}</div>` : ''}
+        `;
+
+        let callHtml = '';
+        if (profile.primaryPhone && profile.primaryPhone.trim().length > 4) {
+          callHtml += `<a class="call-btn-big" href="tel:${escapeHtml(profile.primaryPhone)}">📞 ለቤተሰብ ደውል / Call Caregiver (${escapeHtml(profile.primaryPhone)})</a>`;
+        }
+        if (profile.secondaryPhone && profile.secondaryPhone.trim().length > 4) {
+          callHtml += `<a class="btn btn-outline" style="width:100%; margin-bottom:10px; text-decoration:none;" href="tel:${escapeHtml(profile.secondaryPhone)}">📞 ተጨማሪ ስልክ / Secondary (${escapeHtml(profile.secondaryPhone)})</a>`;
+        }
+        calls.innerHTML = callHtml;
+      }
+
+      /* ------------------------------------------------------------------------
+         10. MODULE 5: CAREGIVER STUDIO (3s HOLD LOCK, VOICE RECORDER, CARDS, BACKUP)
+         ------------------------------------------------------------------------ */
+      let holdTimer = null;
+      let holdStart = 0;
+
+      function startHoldUnlock(e) {
+        e.preventDefault();
+        holdStart = Date.now();
+        const ring = document.getElementById('holdProgressRing');
+        const circ = 414.69;
+        clearInterval(holdTimer);
+        holdTimer = setInterval(() => {
+          const elapsed = Date.now() - holdStart;
+          const pct = Math.min(elapsed / 3000, 1);
+          ring.style.strokeDashoffset = circ * (1 - pct);
+          if (pct >= 1) {
+            cancelHoldUnlock();
+            studioUnlocked = true;
+            document.getElementById('parentLockGate').classList.add('hidden');
+            document.getElementById('parentStudioContent').classList.remove('hidden');
+            renderVoiceStudio();
+            renderCustomCardsManager();
+            renderRoutineManager();
+            populateProfileForm();
+          }
+        }, 40);
+      }
+
+      function cancelHoldUnlock() {
+        clearInterval(holdTimer);
+        holdTimer = null;
+        document.getElementById('holdProgressRing').style.strokeDashoffset = 414.69;
+      }
+
+      // Family Voice Studio (MediaRecorder)
+      let activeRecorder = null;
+      let recordingCardId = null;
+      let recChunks = [];
+      let recSeconds = 0;
+      let recInterval = null;
+
+      function renderVoiceStudio() {
+        const filter = document.getElementById('voiceCatFilter').value;
+        const container = document.getElementById('voiceCardsList');
+        const cards = getAllVisibleCards().filter(c => filter === 'all' || c.cat === filter);
+        container.innerHTML = '';
+
+        cards.forEach(card => {
+          const hasVoice = audioMap.has(card.id);
+          const isRec = recordingCardId === card.id;
+          const row = document.createElement('div');
+          row.className = 'voice-row';
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(card.am)}</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(${escapeHtml(card.en)})</span><br/>
+              ${hasVoice
+                ? '<span class="badge-recorded">✓ ድምፅ ተቀድቷል / Recorded</span>'
+                : '<span class="badge-default">መደበኛ / Default</span>'}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${isRec
+                ? `<button class="btn btn-amber btn-sm stop-rec-btn" type="button">⏹ አቁም (${recSeconds}s)</button>`
+                : `<button class="btn btn-primary btn-sm start-rec-btn" type="button">🎙 ቅዳ / Record</button>`}
+              <button class="btn btn-outline btn-sm play-rec-btn" type="button">▶</button>
+              ${hasVoice ? '<button class="btn btn-danger btn-sm del-rec-btn" type="button">🗑</button>' : ''}
+            </div>
+          `;
+
+          const startBtn = row.querySelector('.start-rec-btn');
+          if (startBtn) startBtn.addEventListener('click', () => startRecordingVoice(card.id));
+
+          const stopBtn = row.querySelector('.stop-rec-btn');
+          if (stopBtn) stopBtn.addEventListener('click', stopRecordingVoice);
+
+          row.querySelector('.play-rec-btn').addEventListener('click', () => speakCard(card));
+
+          const delBtn = row.querySelector('.del-rec-btn');
+          if (delBtn) {
+            delBtn.addEventListener('click', async () => {
+              await LisanDB.delete('audioBlobs', card.id);
+              audioMap.delete(card.id);
+              renderVoiceStudio();
+              renderSpeakBoard();
+              showToast('የተቀዳው ድምፅ ተሰርዟል / Recording deleted');
+            });
+          }
+
+          container.appendChild(row);
+        });
+      }
+
+      async function startRecordingVoice(cardId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('ማይክሮፎን በዚህ ብራውዘር አይደገፍም / Microphone not supported');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          activeRecorder = new MediaRecorder(stream);
+          recordingCardId = cardId;
+          recSeconds = 0;
+
+          activeRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+          activeRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            clearInterval(recInterval);
+            const blob = new Blob(recChunks, { type: activeRecorder.mimeType || 'audio/webm' });
+            await LisanDB.put('audioBlobs', { cardId, blob, mimeType: blob.type, updatedAt: Date.now() });
+            audioMap.set(cardId, blob);
+            recordingCardId = null;
+            renderVoiceStudio();
+            renderSpeakBoard();
+            showToast('ድምፅ በተሳካ ሁኔታ ተቀምጧል! / Voice saved offline!');
+          };
+
+          activeRecorder.start();
+          renderVoiceStudio();
+          recInterval = setInterval(() => {
+            recSeconds++;
+            renderVoiceStudio();
+            if (recSeconds >= 10) stopRecordingVoice();
+          }, 1000);
+        } catch (err) {
+          showToast('እባክዎ የማይክሮፎን ፈቃድ ይስጡ / Please allow microphone permission');
+        }
+      }
+
+      function stopRecordingVoice() {
+        if (activeRecorder && activeRecorder.state !== 'inactive') {
+          activeRecorder.stop();
+        }
+      }
+
+      // Image Compression Helper (max 400px JPEG for lightweight IndexedDB)
+      function compressImageFile(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const max = 400;
+              let w = img.width, h = img.height;
+              if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+              else if (h > max) { w = Math.round(w * max / h); h = max; }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = () => resolve(null);
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderCustomCardsManager() {
+        const customEl = document.getElementById('customCardsManageList');
+        if (customCards.length === 0) {
+          customEl.innerHTML = '<p style="font-size:0.86rem; color:var(--text-muted);">ምንም የተጨመረ ካርድ የለም / No custom cards yet.</p>';
+        } else {
+          customEl.innerHTML = '';
+          customCards.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'voice-row';
+            row.innerHTML = `
+              <div><strong>${escapeHtml(c.am)}</strong> (${escapeHtml(c.en)})</div>
+              <button class="btn btn-danger btn-sm" type="button">🗑 Delete</button>
+            `;
+            row.querySelector('button').addEventListener('click', async () => {
+              await LisanDB.delete('customCards', c.id);
+              customCards = customCards.filter(x => x.id !== c.id);
+              renderCustomCardsManager();
+              renderSpeakBoard();
+              showToast('ካርድ ተሰርዟል / Card deleted');
+            });
+            customEl.appendChild(row);
+          });
+        }
+
+        const defEl = document.getElementById('defaultCardsToggleList');
+        defEl.innerHTML = '';
+        DEFAULT_CARDS.forEach(c => {
+          const hidden = prefs.hiddenDefaultIds.includes(c.id);
+          const row = document.createElement('div');
+          row.className = 'voice-row';
+          row.innerHTML = `
+            <div style="${hidden ? 'opacity:0.5; text-decoration:line-through;' : ''}">${escapeHtml(c.am)} (${escapeHtml(c.en)})</div>
+            <button class="btn btn-outline btn-sm" type="button">${hidden ? 'መልስ / Restore' : 'ደብቅ / Hide'}</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            if (hidden) {
+              prefs.hiddenDefaultIds = prefs.hiddenDefaultIds.filter(id => id !== c.id);
+            } else {
+              prefs.hiddenDefaultIds.push(c.id);
+            }
+            savePrefs();
+            renderCustomCardsManager();
+            renderSpeakBoard();
+          });
+          defEl.appendChild(row);
+        });
+      }
+
+      function renderRoutineManager() {
+        const period = document.getElementById('manageRoutinePeriod').value;
+        const list = routines[period] || [];
+        const el = document.getElementById('manageRoutineList');
+        el.innerHTML = '';
+        list.forEach((step, idx) => {
+          const row = document.createElement('div');
+          row.className = 'voice-row';
+          row.innerHTML = `
+            <div>${step.icon} <strong>${escapeHtml(step.am)}</strong> (${escapeHtml(step.en)})</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm up-btn" type="button" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-outline btn-sm down-btn" type="button" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+              <button class="btn btn-danger btn-sm del-btn" type="button">🗑</button>
+            </div>
+          `;
+          row.querySelector('.up-btn').addEventListener('click', () => {
+            [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+            saveRoutines(); renderRoutineManager(); renderRoutine();
+          });
+          row.querySelector('.down-btn').addEventListener('click', () => {
+            [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+            saveRoutines(); renderRoutineManager(); renderRoutine();
+          });
+          row.querySelector('.del-btn').addEventListener('click', () => {
+            list.splice(idx, 1);
+            saveRoutines(); renderRoutineManager(); renderRoutine();
+          });
+          el.appendChild(row);
+        });
+      }
+
+      function populateProfileForm() {
+        document.getElementById('profChildName').value = profile.childName || '';
+        document.getElementById('profCaregiverName').value = profile.caregiverName || '';
+        document.getElementById('profPrimaryPhone').value = profile.primaryPhone || '+251';
+        document.getElementById('profSecondaryPhone').value = profile.secondaryPhone || '';
+        document.getElementById('profCalmNotes').value = profile.calmNotes || '';
+      }
+
+      // JSON Backup Export & Import (includes base64 audio blobs)
+      function blobToBase64(blob) {
+        return new Promise((resolve) => {
+          const r = new FileReader();
+          r.onloadend = () => resolve(r.result);
+          r.readAsDataURL(blob);
+        });
+      }
+
+      async function exportBackup() {
+        const audioExport = [];
+        for (const [cardId, blob] of audioMap.entries()) {
+          const dataUrl = await blobToBase64(blob);
+          audioExport.push({ cardId, dataUrl });
+        }
+        const payload = { version: 1, exportedAt: new Date().toISOString(), prefs, profile, routines, customCards, audioExport };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lisan-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ባክአፕ ወርዷል / Backup exported');
+      }
+
+      async function importBackup(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (data.prefs) { prefs = Object.assign(prefs, data.prefs); savePrefs(); }
+          if (data.profile) { profile = Object.assign(profile, data.profile); saveProfile(); }
+          if (data.routines) { routines = data.routines; saveRoutines(); }
+          if (Array.isArray(data.customCards)) {
+            for (const c of data.customCards) await LisanDB.put('customCards', c);
+            customCards = await LisanDB.getAll('customCards');
+          }
+          if (Array.isArray(data.audioExport)) {
+            for (const item of data.audioExport) {
+              const res = await fetch(item.dataUrl);
+              const blob = await res.blob();
+              await LisanDB.put('audioBlobs', { cardId: item.cardId, blob, mimeType: blob.type, updatedAt: Date.now() });
+              audioMap.set(item.cardId, blob);
+            }
+          }
+          applyPrefsUI();
+          renderSpeakBoard();
+          renderRoutine();
+          populateProfileForm();
+          showToast('ባክአፕ በተሳካ ሁኔታ ተመልሷል / Backup restored!');
+        } catch (e) {
+          showToast('የባክአፕ ፋይሉ ትክክል አይደለም / Invalid backup file');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      /* ------------------------------------------------------------------------
+         11. EVENT LISTENERS & INITIALIZATION
+         ------------------------------------------------------------------------ */
+      function bindEvents() {
+        // Bottom Nav
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Language Toggle
+        document.getElementById('langToggleBtn').addEventListener('click', () => {
+          const order = ['both', 'am', 'en'];
+          prefs.lang = order[(order.indexOf(prefs.lang) + 1) % order.length];
+          savePrefs();
+          applyPrefsUI();
+        });
+
+        // Speak Board Controls
+        document.getElementById('playStripBtn').addEventListener('click', playSentenceStrip);
+        document.getElementById('backspaceStripBtn').addEventListener('click', () => {
+          sentenceStrip.pop(); renderSentenceStrip();
+        });
+        document.getElementById('clearStripBtn').addEventListener('click', () => {
+          sentenceStrip = []; renderSentenceStrip();
+        });
+        document.getElementById('speakModeBtn').addEventListener('click', () => {
+          prefs.speakMode = prefs.speakMode === 'instant' ? 'build' : 'instant';
+          savePrefs(); applyPrefsUI();
+        });
+        document.querySelectorAll('#view-speak .cat-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('#view-speak .cat-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeCategory = tab.dataset.cat;
+            renderSpeakBoard();
+          });
+        });
+
+        // Routine Controls
+        document.querySelectorAll('#routinePeriodTabs .cat-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('#routinePeriodTabs .cat-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeRoutinePeriod = tab.dataset.period;
+            renderRoutine();
+          });
+        });
+        document.getElementById('resetRoutineTabBtn').addEventListener('click', () => {
+          (routines[activeRoutinePeriod] || []).forEach(s => { delete routineChecks.checked[s.id]; });
+          saveChecks(); renderRoutine();
+        });
+
+        // Timer Modal
+        document.getElementById('closeTimerBtn').addEventListener('click', () => {
+          stopTimer(); document.getElementById('timerModal').classList.remove('open');
+        });
+        document.querySelectorAll('.timer-preset').forEach(b => {
+          b.addEventListener('click', () => setTimerMinutes(Number(b.dataset.mins)));
+        });
+        document.getElementById('timerStartPauseBtn').addEventListener('click', () => {
+          if (timerInterval) {
+            stopTimer();
+          } else {
+            document.getElementById('timerStartPauseBtn').textContent = '⏸ Pause / አቁም';
+            timerInterval = setInterval(() => {
+              timerRemSec--;
+              updateTimerUI();
+              if (timerRemSec <= 0) {
+                stopTimer();
+                playGentleChime();
+                showToast('ሰዓቱ ተጠናቋል! / Timer finished gently');
+              }
+            }, 1000);
+          }
+        });
+        document.getElementById('timerResetBtn').addEventListener('click', () => setTimerMinutes(Math.max(1, Math.round(timerTotalSec / 60))));
+
+        // Calm Space Controls
+        const toggleDim = () => { prefs.dimMode = !prefs.dimMode; savePrefs(); applyPrefsUI(); };
+        document.getElementById('dimToggleBtn').addEventListener('click', toggleDim);
+        document.getElementById('studioDimToggleBtn').addEventListener('click', toggleDim);
+
+        document.querySelectorAll('#view-calm .calm-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#view-calm .calm-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            ['breath', 'sound', 'ripple'].forEach(k => {
+              document.getElementById(`calm-${k}`).classList.toggle('hidden', k !== btn.dataset.calm);
+            });
+            if (btn.dataset.calm === 'ripple') resizeRippleCanvas();
+          });
+        });
+
+        document.getElementById('breathToggleBtn').addEventListener('click', () => { breathRunning = !breathRunning; });
+        document.getElementById('breathSpeedBtn').addEventListener('click', () => {
+          breathSlowMode = !breathSlowMode;
+          document.getElementById('breathSpeedLabel').textContent = breathSlowMode ? '5-2-5' : '4-2-4';
+        });
+
+        document.querySelectorAll('.sound-card').forEach(c => {
+          c.addEventListener('click', () => startSoundscape(c.dataset.sound));
+        });
+        document.getElementById('soundVol').addEventListener('input', (e) => {
+          if (soundGainNode && audioCtx) {
+            soundGainNode.gain.setTargetAtTime((Number(e.target.value) / 100) * 0.25, audioCtx.currentTime, 0.05);
+          }
+        });
+        document.getElementById('stopSoundBtn').addEventListener('click', stopSoundscape);
+
+        // Ripple Canvas Events
+        rippleCanvas.addEventListener('pointerdown', (e) => spawnRipple(e.clientX, e.clientY));
+        rippleCanvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) spawnRipple(e.clientX, e.clientY); });
+        window.addEventListener('resize', resizeRippleCanvas);
+
+        // Stigma-Shield Modal
+        document.getElementById('openShieldBtn').addEventListener('click', () => {
+          renderShieldProfile();
+          document.getElementById('shieldModal').classList.add('open');
+        });
+        document.getElementById('closeShieldBtn').addEventListener('click', () => {
+          document.getElementById('shieldModal').classList.remove('open');
+        });
+        document.querySelectorAll('[data-shield-tab]').forEach(t => {
+          t.addEventListener('click', () => {
+            document.querySelectorAll('[data-shield-tab]').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            document.getElementById('shield-tab-show').classList.toggle('hidden', t.dataset.shieldTab !== 'show');
+            document.getElementById('shield-tab-facts').classList.toggle('hidden', t.dataset.shieldTab !== 'facts');
+          });
+        });
+        document.getElementById('shieldToCalmBtn').addEventListener('click', () => {
+          document.getElementById('shieldModal').classList.remove('open');
+          switchView('calm');
+        });
+
+        // Caregiver Lock Gate (Mouse, Touch, Keyboard Space/Enter)
+        const holdBtn = document.getElementById('holdUnlockBtn');
+        holdBtn.addEventListener('mousedown', startHoldUnlock);
+        holdBtn.addEventListener('touchstart', startHoldUnlock, { passive: false });
+        ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => holdBtn.addEventListener(ev, cancelHoldUnlock));
+        holdBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !holdTimer) startHoldUnlock(e); });
+        holdBtn.addEventListener('keyup', cancelHoldUnlock);
+
+        document.getElementById('lockStudioBtn').addEventListener('click', () => {
+          studioUnlocked = false;
+          document.getElementById('parentStudioContent').classList.add('hidden');
+          document.getElementById('parentLockGate').classList.remove('hidden');
+        });
+
+        // Caregiver Sub-tabs
+        document.querySelectorAll('[data-studio]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-studio]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            ['voice', 'cards', 'routine', 'profile'].forEach(k => {
+              document.getElementById(`studio-${k}`).classList.toggle('hidden', k !== btn.dataset.studio);
+            });
+          });
+        });
+
+        document.getElementById('voiceCatFilter').addEventListener('change', renderVoiceStudio);
+
+        // Add Custom Card Form
+        document.getElementById('addCardForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const am = document.getElementById('newCardAm').value.trim();
+          const en = document.getElementById('newCardEn').value.trim();
+          const cat = document.getElementById('newCardCat').value;
+          const fileInput = document.getElementById('newCardPhoto');
+          let imageDataUrl = null;
+          if (fileInput.files && fileInput.files[0]) {
+            imageDataUrl = await compressImageFile(fileInput.files[0]);
+          }
+          const newCard = {
+            id: 'custom_' + Date.now(),
+            cat, am, en,
+            imageDataUrl,
+            svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#E6F0EE" stroke="#2F6F6A" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="24" fill="#2F6F6A">★</text></svg>',
+            createdAt: Date.now()
+          };
+          await LisanDB.put('customCards', newCard);
+          customCards.push(newCard);
+          e.target.reset();
+          renderCustomCardsManager();
+          renderVoiceStudio();
+          renderSpeakBoard();
+          showToast('አዲስ ካርድ ተጨምሯል! / Custom card saved!');
+        });
+
+        // Manage Routine
+        document.getElementById('manageRoutinePeriod').addEventListener('change', renderRoutineManager);
+        document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const period = document.getElementById('manageRoutinePeriod').value;
+          const step = {
+            id: 'step_' + Date.now(),
+            am: document.getElementById('newStepAm').value.trim(),
+            en: document.getElementById('newStepEn').value.trim(),
+            icon: document.getElementById('newStepIcon').value.trim() || '✨',
+            mins: Number(document.getElementById('newStepMins').value) || 5
+          };
+          routines[period].push(step);
+          saveRoutines();
+          e.target.reset();
+          document.getElementById('newStepIcon').value = '✨';
+          document.getElementById('newStepMins').value = '5';
+          renderRoutineManager();
+          renderRoutine();
+          showToast('ተግባር ተጨምሯል / Step added');
+        });
+
+        // Profile Form & Display Controls
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          profile.childName = document.getElementById('profChildName').value.trim();
+          profile.caregiverName = document.getElementById('profCaregiverName').value.trim();
+          profile.primaryPhone = document.getElementById('profPrimaryPhone').value.trim();
+          profile.secondaryPhone = document.getElementById('profSecondaryPhone').value.trim();
+          profile.calmNotes = document.getElementById('profCalmNotes').value.trim();
+          saveProfile();
+          showToast('መረጃ ተቀምጧል / Profile saved');
+        });
+
+        document.getElementById('gridSizeToggleBtn').addEventListener('click', () => {
+          prefs.grid = prefs.grid === 'large' ? 'standard' : 'large';
+          savePrefs(); applyPrefsUI();
+        });
+
+        document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
+        document.getElementById('importBackupInput').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Onboarding Wizard
+        const closeOnboarding = () => {
+          prefs.onboardingDone = true;
+          savePrefs();
+          document.getElementById('onboardingModal').classList.remove('open');
+        };
+        document.getElementById('skipOnboardingBtn').addEventListener('click', closeOnboarding);
+        document.querySelectorAll('.onboard-lang-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            prefs.lang = b.dataset.lang;
+            savePrefs(); applyPrefsUI();
+            showToast('Language updated');
+          });
+        });
+        document.getElementById('onboardNext1').addEventListener('click', () => {
+          document.getElementById('onboard-step-1').classList.add('hidden');
+          document.getElementById('onboard-step-2').classList.remove('hidden');
+        });
+        document.getElementById('onboardBack2').addEventListener('click', () => {
+          document.getElementById('onboard-step-2').classList.add('hidden');
+          document.getElementById('onboard-step-1').classList.remove('hidden');
+        });
+        document.getElementById('onboardNext2').addEventListener('click', () => {
+          profile.childName = document.getElementById('obChildName').value.trim();
+          profile.caregiverName = document.getElementById('obCaregiverName').value.trim();
+          profile.primaryPhone = document.getElementById('obPrimaryPhone').value.trim();
+          saveProfile();
+          document.getElementById('onboard-step-2').classList.add('hidden');
+          document.getElementById('onboard-step-3').classList.remove('hidden');
+        });
+        document.getElementById('onboardFinishBtn').addEventListener('click', closeOnboarding);
+        document.getElementById('reopenOnboardingBtn').addEventListener('click', () => {
+          document.getElementById('onboard-step-1').classList.remove('hidden');
+          document.getElementById('onboard-step-2').classList.add('hidden');
+          document.getElementById('onboard-step-3').classList.add('hidden');
+          document.getElementById('onboardingModal').classList.add('open');
+        });
+      }
+
+      async function initApp() {
+        loadLocalState();
+        await LisanDB.init();
+        customCards = await LisanDB.getAll('customCards');
+        const savedAudio = await LisanDB.getAll('audioBlobs');
+        savedAudio.forEach(item => { if (item.blob) audioMap.set(item.cardId, item.blob); });
+
+        bindEvents();
+        applyPrefsUI();
+        renderSpeakBoard();
+        renderSentenceStrip();
+        renderRoutine();
+        animateRipples();
+
+        if (!prefs.onboardingDone) {
+          document.getElementById('onboardingModal').classList.add('open');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
