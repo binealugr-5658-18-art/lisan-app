@@ -1,0 +1,59 @@
+name: Build Lisan Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Ensure www/index.html exists
+        run: |
+          mkdir -p www
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
+            cp index.html www/index.html
+          fi
+          test -f www/index.html
+
+      - name: Install Capacitor packages
+        run: npm install
+
+      - name: Build Android project and patch permissions
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          node patch-android.mjs
+          npx cap sync android
+
+      - name: Compile Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Lisan-Android-App.apk
+
+      - name: Upload APK for Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lisan-Android-APK
+          path: Lisan-Android-App.apk
