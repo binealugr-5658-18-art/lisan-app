@@ -1,0 +1,17 @@
+{
+  "name": "lisan-autism-app",
+  "version": "1.0.0",
+  "description": "Lisan (ልሳን) - Offline bilingual Amharic & English autism support app for Ethiopia",
+  "private": true,
+  "scripts": {
+    "android:setup": "npx cap add android && node patch-android.mjs && npx cap sync android",
+    "android:sync": "node patch-android.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
