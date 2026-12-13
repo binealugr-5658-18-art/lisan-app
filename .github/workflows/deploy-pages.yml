@@ -1,0 +1,85 @@
+name: Deploy Web App to GitHub Pages
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare web app and iPhone Home Screen icon
+        run: |
+          node << 'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          fs.rmSync('_site', { recursive: true, force: true });
+          fs.cpSync('www', '_site', { recursive: true });
+
+          let iconFileName = null;
+          const assetsDir = path.resolve('assets');
+          if (fs.existsSync(assetsDir)) {
+            const files = fs.readdirSync(assetsDir).filter((f) => /\.(png|jpe?g)$/i.test(f));
+            const preferred = files.find((f) => /^logo\.(png|jpe?g)$/i.test(f)) || files[0];
+            if (preferred) {
+              const ext = path.extname(preferred).toLowerCase() === '.png' ? '.png' : '.jpg';
+              iconFileName = `apple-touch-icon${ext}`;
+              fs.copyFileSync(path.join(assetsDir, preferred), path.join('_site', iconFileName));
+            }
+          }
+
+          const indexPath = path.join('_site', 'index.html');
+          let html = fs.readFileSync(indexPath, 'utf8');
+          const tags = [];
+
+          if (iconFileName) {
+            html = html.replace(/<link[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, '');
+            tags.push(`<link rel="apple-touch-icon" href="${iconFileName}">`);
+          }
+          if (!/apple-mobile-web-app-capable/i.test(html)) {
+            tags.push('<meta name="apple-mobile-web-app-capable" content="yes">');
+          }
+          if (!/mobile-web-app-capable/i.test(html)) {
+            tags.push('<meta name="mobile-web-app-capable" content="yes">');
+          }
+
+          if (tags.length > 0 && /<\/head>/i.test(html)) {
+            html = html.replace(/<\/head>/i, `  ${tags.join('\n  ')}\n</head>`);
+            fs.writeFileSync(indexPath, html, 'utf8');
+          }
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
